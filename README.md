@@ -52,6 +52,26 @@ Tampermonkey 只对**以 `.user.js` 结尾**的 URL 弹出安装框。如果希�
 
 Greasyfork 会解析文件头部的 `// ==UserScript==` 元数据，文件名不限。把脚本通过「导入」上传即可。
 
+### 方式四：直接粘贴到 Console（懂 JS 的人可用，无需安装任何东西）
+
+脚本不依赖任何脚本管理器 API（全文没有 `GM_*` 调用），本质是一段自执行的 DOM 操作代码，因此可以直接在浏览器控制台运行。
+
+1. 登录知乎，打开目标页面（如 `https://www.zhihu.com/creator/manage/creation/answer`）。
+2. 按 `F12`（macOS 为 `Cmd + Option + I`）打开开发者工具，切到 **Console**。
+3. 把对应脚本的**全部内容**粘贴进来，回车。头部的 `// ==UserScript==` 注释块对执行没有影响，不必删。
+4. 右下角出现面板，之后的用法与油猴版完全一致（预览 → 填上限 → 开始）。
+
+**必须知道的四个限制：**
+
+| 限制 | 说明 |
+|---|---|
+| 刷新即失效 | Console 里的代码只存在于当前页面上下文，刷新或跳转后需重新粘贴 |
+| 首次粘贴可能被拦 | Chrome / Edge / 新版 Firefox 会阻止粘贴，提示 `Warning: Don't paste code you don't understand`。按提示在 Console 输入框里手动敲 `allow pasting` 回车，然后重新粘贴 |
+| 必须在知乎域名下 | 页面地址需为 `www.zhihu.com`（不能在 `about:blank` 或嵌套 iframe 里执行，否则跨域取不到 DOM） |
+| 查看输出 | 面板会显示日志；`DEBUG` 设为 `true` 时额外信息打到 Console。若 Console 的上下文不是 `top`，可能看不到面板——用页面右下角的面板为准 |
+
+三个脚本都在页面加载后会重试挂载（每秒一次，最多 30 次），所以即使粘得早了一点，等页面渲染完面板也会自己出现。
+
 装好后无需再改元数据——`@namespace` 与 `@author` 已指向本仓库。
 
 ---
@@ -226,6 +246,7 @@ zhihu-content-cleaner/
 
 ## 更新记录
 
+- **README** —— 新增「方式四：直接粘贴到 Console」，说明无脚本管理器时的用法与四个限制。
 - **messages.js 1.1.0** —— 私信默认只清理官方私信；新增「范围」切换（仅官方 / 全部）与逐条判定依据输出。
 - **messages.js 1.0.0** —— 新增私信会话删除脚本，作用于 `www.zhihu.com/messages`（已实测）。
 - **draft.js 1.0.0** —— 新增草稿专用脚本。草稿卡片链接为 `/question/<qid>#write`，删除按钮直接在操作栏里（已实测）。
